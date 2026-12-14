@@ -63,7 +63,7 @@ class NanjingWaterCoordinator(DataUpdateCoordinator):
             "Content-Type": "application/json;charset=utf-8",
             "Origin": "https://www.njpkwater.com",
             "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.54(0x1800363a) NetType/WIFI Language/zh_CN",
-            "Referer": "https://www.njpkwater.com/weixin/?code=091Moq100u9tiU1BPx2004Bhhq0Moq1g&state=STATE",
+            "Referer": "https://www.njpkwater.com/weixin/",
             "Connection": "keep-alive",
             "Sec-Fetch-Dest": "empty"
         }
@@ -79,7 +79,7 @@ class NanjingWaterCoordinator(DataUpdateCoordinator):
                     "format": "json"
                 }
                 
-                _LOGGER.debug("Fetching water info with data: %s", info_data)
+                _LOGGER.debug("Fetching water info")
                 async with session.post(
                     info_url,
                     headers=self._headers,
@@ -88,7 +88,10 @@ class NanjingWaterCoordinator(DataUpdateCoordinator):
                 ) as info_response:
                     info_response.raise_for_status()
                     water_info = await info_response.json()
-                    _LOGGER.debug("Received water info: %s", water_info)
+                    _LOGGER.debug(
+                        "Received water info (%d records)",
+                        len(water_info) if isinstance(water_info, list) else 1,
+                    )
 
                 if not water_info:
                     _LOGGER.error("No water info received")
@@ -104,7 +107,7 @@ class NanjingWaterCoordinator(DataUpdateCoordinator):
                     "format": "json"
                 }
                 
-                _LOGGER.debug("Fetching history info with data: %s", history_data)
+                _LOGGER.debug("Fetching water history info")
                 async with session.post(
                     history_url,
                     headers=history_headers,
@@ -113,7 +116,10 @@ class NanjingWaterCoordinator(DataUpdateCoordinator):
                 ) as history_response:
                     history_response.raise_for_status()
                     history_info = await history_response.json()
-                    _LOGGER.debug("Received history info: %s", history_info)
+                    _LOGGER.debug(
+                        "Received history info (%d records)",
+                        len(history_info) if isinstance(history_info, list) else 1,
+                    )
 
                 if not history_info:
                     _LOGGER.error("No history info received")
